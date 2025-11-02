@@ -1,5 +1,11 @@
 import {useState, useEffect} from "react"
 import JobListing from "./JobListing"
+import { ScaleLoader } from "react-spinners";
+
+const override = {
+  display: "block",
+  margin: "100px auto",
+}
 
 const JobListings = ({isHome = false}) => {
     const [jobs, setJobs] = useState([]);
@@ -8,12 +14,13 @@ const JobListings = ({isHome = false}) => {
     useEffect(() => {
       
       const fetchJobs = async () => {
+
         try {
-          const res = await fetch("http://localhost:8000/jobs")
+          const res = await fetch(`http://localhost:8000/jobs${isHome? "?_limit=3": ""}`)
           const data = await res.json();
           setJobs(data);
         } catch (error) {
-          console.log("Error fetching data", error);
+          console.log("😞 Error fetching data", error);
         } finally {
           setLoading(false);
         }
@@ -25,19 +32,28 @@ const JobListings = ({isHome = false}) => {
   return (
     <section className="bg-blue-50 px-4 py-10">
 
-        <div className="container-xl lg:container m-auto">
+        <div className="flex flex-col justify-center scontainer-xl lg:container m-auto">
         
             <h2 className="text-3xl font-bold text-indigo-500 mb-6 text-center">
               {isHome? "Recent Job Post" : "All Job Posting"}
             </h2>
 
-            {loading? <h2>Loading...</h2> : 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                  {jobs.map(job => (
-                      <JobListing key={job.id} job={job} />
-                  ))}
-                </div>
-            }
+            {loading? (
+                <ScaleLoader
+                  color="#4F46E5"
+                  loading={loading}
+                  height={80}
+                  width={20}
+                  radius={10}
+                  margin={10}
+                  cssOverride={override}
+                /> ) : (
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                {jobs.map(job => (
+                    <JobListing key={job.id} job={job} />
+                ))}
+              </div>
+            )}
         </div>
 
     </section>
